@@ -21,10 +21,16 @@ function App() {
     preloadImage('/assets/title.png')
   }, [])
 
-  const selectedCount = Object.values(selections).filter(Boolean).length
+  const selectedCount = Object.values(selections).filter((names) => names.length > 0).length
 
-  const handleSelectMember = (bandId: string, memberName: string) => {
-    setSelections((prev) => ({ ...prev, [bandId]: memberName }))
+  const handleToggleMember = (bandId: string, memberName: string) => {
+    setSelections((prev) => {
+      const current = prev[bandId] ?? []
+      const next = current.includes(memberName)
+        ? current.filter((name) => name !== memberName)
+        : [...current, memberName]
+      return { ...prev, [bandId]: next }
+    })
   }
 
   const handleExport = async () => {
@@ -79,7 +85,7 @@ function App() {
           <BandGrid
             bands={bands}
             selections={selections}
-            onSelectMember={handleSelectMember}
+            onToggleMember={handleToggleMember}
             screenshotMode={false}
           />
 

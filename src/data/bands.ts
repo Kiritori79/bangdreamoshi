@@ -157,5 +157,5 @@ export const bands: Band[] = [
   },
 ]
 
-export const initialSelections = (): Record<string, string | null> =>
-  Object.fromEntries(bands.map((band) => [band.id, null]))
+export const initialSelections = (): Record<string, string[]> =>
+  Object.fromEntries(bands.map((band) => [band.id, []]))

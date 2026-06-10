@@ -4,14 +4,14 @@ import { BandCard } from './BandCard'
 interface BandGridProps {
   bands: Band[]
   selections: Selections
-  onSelectMember: (bandId: string, memberName: string) => void
+  onToggleMember: (bandId: string, memberName: string) => void
   screenshotMode: boolean
 }
 
 export function BandGrid({
   bands,
   selections,
-  onSelectMember,
+  onToggleMember,
   screenshotMode,
 }: BandGridProps) {
   return (
@@ -20,8 +20,8 @@ export function BandGrid({
         <BandCard
           key={band.id}
           band={band}
-          selectedMemberName={selections[band.id] ?? null}
-          onSelectMember={(memberName) => onSelectMember(band.id, memberName)}
+          selectedMemberNames={selections[band.id] ?? []}
+          onToggleMember={(memberName) => onToggleMember(band.id, memberName)}
           screenshotMode={screenshotMode}
         />
       ))}

@@ -3,17 +3,17 @@ import type { Member } from '../types'
 
 interface MemberDropdownProps {
   members: Member[]
-  selectedName: string | null
+  selectedNames: string[]
   isOpen: boolean
-  onSelect: (name: string) => void
+  onToggle: (name: string) => void
   onClose: () => void
 }
 
 export function MemberDropdown({
   members,
-  selectedName,
+  selectedNames,
   isOpen,
-  onSelect,
+  onToggle,
   onClose,
 }: MemberDropdownProps) {
   const menuRef = useRef<HTMLDivElement>(null)
@@ -43,11 +43,16 @@ export function MemberDropdown({
 
   return (
     <div className="dropdown-backdrop" aria-hidden="true">
-      <div ref={menuRef} className="member-dropdown" role="listbox" aria-label="选择成员">
-        <div className="dropdown-header">选择成员</div>
+      <div ref={menuRef} className="member-dropdown" role="listbox" aria-label="选择成员" aria-multiselectable="true">
+        <div className="dropdown-header">
+          选择成员（可多选）
+          {selectedNames.length > 0 && (
+            <span className="dropdown-header__count">已选 {selectedNames.length}</span>
+          )}
+        </div>
         <ul className="dropdown-list">
           {members.map((member) => {
-            const isSelected = member.name === selectedName
+            const isSelected = selectedNames.includes(member.name)
             return (
               <li key={member.name}>
                 <button
@@ -55,10 +60,7 @@ export function MemberDropdown({
                   role="option"
                   aria-selected={isSelected}
                   className={`dropdown-item${isSelected ? ' dropdown-item--selected' : ''}`}
-                  onClick={() => {
-                    onSelect(member.name)
-                    onClose()
-                  }}
+                  onClick={() => onToggle(member.name)}
                 >
                   <span>{member.name}</span>
                   {isSelected && <span className="dropdown-item__check">✓</span>}
@@ -67,6 +69,9 @@ export function MemberDropdown({
             )
           })}
         </ul>
+        <button type="button" className="dropdown-done" onClick={onClose}>
+          完成
+        </button>
       </div>
     </div>
   )

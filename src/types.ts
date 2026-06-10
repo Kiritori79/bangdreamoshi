@@ -10,4 +10,4 @@ export interface Band {
   members: Member[]
 }
 
-export type Selections = Record<string, string | null>
+export type Selections = Record<string, string[]>

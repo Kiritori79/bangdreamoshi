@@ -1,38 +1,47 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Band } from '../types'
+import { getMemberGridLayout } from '../utils/memberGrid'
 import { preloadImage } from '../utils/prepareExport'
 import { MemberDropdown } from './MemberDropdown'
 
 interface BandCardProps {
   band: Band
-  selectedMemberName: string | null
-  onSelectMember: (memberName: string) => void
+  selectedMemberNames: string[]
+  onToggleMember: (memberName: string) => void
   screenshotMode: boolean
 }
 
 export function BandCard({
   band,
-  selectedMemberName,
-  onSelectMember,
+  selectedMemberNames,
+  onToggleMember,
   screenshotMode,
 }: BandCardProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false)
 
-  const selectedMember = useMemo(
-    () => band.members.find((m) => m.name === selectedMemberName) ?? null,
-    [band.members, selectedMemberName],
+  const selectedMembers = useMemo(
+    () =>
+      selectedMemberNames
+        .map((name) => band.members.find((m) => m.name === name))
+        .filter((m): m is NonNullable<typeof m> => m !== undefined),
+    [band.members, selectedMemberNames],
   )
 
-  const isSelected = selectedMember !== null
+  const isSelected = selectedMembers.length > 0
+  const { cols, rows } = getMemberGridLayout(selectedMembers.length)
 
   useEffect(() => {
-    if (selectedMember) preloadImage(selectedMember.image)
-  }, [selectedMember])
+    selectedMembers.forEach((member) => preloadImage(member.image))
+  }, [selectedMembers])
 
   const handleCardClick = () => {
     if (screenshotMode) return
     setDropdownOpen((open) => !open)
   }
+
+  const memberLabel = isSelected
+    ? `已选择 ${selectedMembers.map((m) => m.name).join('、')}`
+    : '请选择成员'
 
   return (
     <article
@@ -50,19 +59,33 @@ export function BandCard({
         className="band-card__surface"
         onClick={handleCardClick}
         disabled={screenshotMode}
-        aria-label={`${band.name}，${isSelected ? `已选择 ${selectedMember!.name}` : '请选择成员'}`}
+        aria-label={`${band.name}，${memberLabel}`}
         aria-expanded={dropdownOpen}
       >
         <div className="band-card__content">
-          {selectedMember ? (
-            <div className="band-card__member" key={selectedMember.name}>
-              <img
-                src={selectedMember.image}
-                alt={selectedMember.name}
-                className="band-card__photo"
-                loading="eager"
-                decoding="async"
-              />
+          {isSelected ? (
+            <div
+              className={[
+                'band-card__member-grid',
+                selectedMembers.length > 1 ? 'band-card__member-grid--multi' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                gridTemplateColumns: `repeat(${cols}, 1fr)`,
+                gridTemplateRows: `repeat(${rows}, 1fr)`,
+              }}
+            >
+              {selectedMembers.map((member) => (
+                <img
+                  key={member.name}
+                  src={member.image}
+                  alt={member.name}
+                  className="band-card__photo"
+                  loading="eager"
+                  decoding="async"
+                />
+              ))}
             </div>
           ) : (
             <div className="band-card__placeholder">
@@ -79,9 +102,9 @@ export function BandCard({
       {!screenshotMode && (
         <MemberDropdown
           members={band.members}
-          selectedName={selectedMemberName}
+          selectedNames={selectedMemberNames}
           isOpen={dropdownOpen}
-          onSelect={onSelectMember}
+          onToggle={onToggleMember}
           onClose={() => setDropdownOpen(false)}
         />
       )}
